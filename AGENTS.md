@@ -15,6 +15,7 @@ Jupyter notebooks) embedded in documentation pages. Courses are written in **Eng
 | `docs/make.jl` | Documenter config: the `pages=[...]` list is the website menu |
 | `docs/export_jupyter.sh` | Jupyter → HTML export script (nbconvert through `uvx`) |
 | `src/template.jl` | Pluto template for a new course (header, helper functions) |
+| `src/split_notebooks.jl` | script: exercise + solution notebooks from a single `_src.jl` notebook |
 | `ressources/` | raw material (data, old scripts, figures) — **untracked**, not published |
 
 Numbering: `X-Y` = part-lesson (1 = overview, 2 = NMR/MRI simulation, 3 = reconstruction,
@@ -56,6 +57,26 @@ docs/export_jupyter.sh --execute examples/my.ipynb     # re-run first (kernel de
 
 Names without spaces. Add an "Open in Colab" badge on its page
 (`https://colab.research.google.com/github/CRMSB/EDUC_BiDiM_IRM/blob/main/examples/<file>.ipynb`).
+
+### Exercise + solution from a single notebook (`_src.jl`)
+
+An exercise and its solution can be maintained in **one** source notebook
+`examples/pluto-X-Y-name_src.jl` (open and edit it in Pluto; it runs the solution).
+Tag the first line of the cells that differ:
+
+- `# split: statement` — exercise only (e.g. `F1 = missing # 👉`); the cell must be **disabled** in the source
+- `# split: solution` — solution only (completed code, folded answers); enabled
+- add `,folded` (`# split: solution,folded`) when the code of the cell is hidden
+- untagged cells go to both versions
+
+```bash
+julia --project=docs src/split_notebooks.jl examples/pluto-X-Y-name_src.jl            # → pluto-X-Y-name.jl + pluto-X-Yb-name.jl
+julia --project=docs src/split_notebooks.jl examples/pluto-X-Y-name_src.jl --export   # + HTML export
+julia --project=docs src/split_notebooks.jl examples/pluto-X-Y-name_src.jl --publish  # + copy to docs/src/public/pluto/
+```
+
+Edit the `_src.jl` file, never the generated exercise/solution files (they are overwritten).
+`src/split_notebooks.jl` is adapted from PlutoSplitter.jl (MIT) for Pluto 1.x.
 
 ### Documentation page
 
